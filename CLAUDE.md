@@ -8,6 +8,8 @@
 
 Browser-based PDF manipulation — merge, split, rotate, reorder, delete. 100% client-side, no server.
 
+Current dependency maintenance: Next 16.4.5 on `security/next-16.4.5-local`, with installed env/SWC identities verified. See `docs/NEXT-LOCAL-REPAIR-20261128.md`. Local build, 93 existing regressions and synthetic PDF browser downloads passed; no deployment. A future rollout must explicitly include or separate the earlier unshipped renderer/lifecycle changes. Keep Git deployment disabled.
+
 ---
 
 ## Renderer security workflow

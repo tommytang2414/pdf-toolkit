@@ -9,6 +9,12 @@ Read CLAUDE.md and AI_HANDOFF.md. Follow C:/Users/User/AGENTS.md.
 
 ## Changelog
 
+### 2026-11-28 — Verify local Next.js security patch
+
+- Pin Next 16.4.5 on `security/next-16.4.5-local`; preserve React/PDF dependencies and the original pilot branch. Lock also completes six optional Tailwind WASI child records. Application source unchanged.
+- Verify actual installed Next/env/SWC manifests, not only `npm ls` or lock metadata: this run required `npm ci` to replace stale installed 16.4.3. Build a tracked-source export without `.env` files; never copy credentials into QA.
+- Production build/types, 93 unchanged regressions, local RSC/worker responses and four synthetic browser-download byte checks passed. See `docs/NEXT-LOCAL-REPAIR-20261128.md` for exact scope, evidence and pre-existing unshipped changes that need release-scope review. No deployment or tracker closure; Git deployment suppression retained.
+
 ### 2026-11-07 — Cancel obsolete Toolkit rendering
 
 - Toolkit now aborts its active thumbnail job on Reset, selection start, replacement and unmount. Replacement waits for the prior renderer's cleanup before creating another worker; generation checks still suppress obsolete publication.
