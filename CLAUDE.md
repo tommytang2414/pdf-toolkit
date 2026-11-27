@@ -10,6 +10,8 @@ Browser-based PDF manipulation — merge, split, rotate, reorder, delete. 100% c
 
 Current dependency maintenance: Next 16.4.5 on `security/next-16.4.5-local`, with installed env/SWC identities verified. See `docs/NEXT-LOCAL-REPAIR-20261128.md`. Local build, 93 existing regressions and synthetic PDF browser downloads passed; no deployment. A future rollout must explicitly include or separate the earlier unshipped renderer/lifecycle changes. Keep Git deployment disabled.
 
+Full-candidate predeployment review is BLOCKED; see `docs/PREDEPLOY-20261128.md`. Shared renderer limits affect Split as well as Toolkit: Split replacement failure retains old thumbnails with new extraction bytes. Verify all callers' failure paths. The tested webpack command differs from Vercel's default Turbopack path; resolve this on the final release candidate.
+
 ---
 
 ## Renderer security workflow
@@ -87,7 +89,7 @@ Key CSS classes: `.ambient-bg` (radial amber glow), `.card-glow:hover` (amber gl
 npx vercel --prod
 ```
 
-All routes statically prerendered — no serverless compute used.
+Routes are prerendered by Next.js. Provider inspection also lists Node 24 prerender outputs; do not infer absence of Vercel compute from static route output alone.
 
 ---
 

@@ -9,6 +9,12 @@ Read CLAUDE.md and AI_HANDOFF.md. Follow C:/Users/User/AGENTS.md.
 
 ## Changelog
 
+### 2026-11-28 — Verify release target and identify Split blocker
+
+- Confirm project `prj_vrL19cogpNL5DH3ItLaN0ukDG8WI`, production/rollback artifact `dpl_7ZcwAtVkHbphXrLhZReqpcaWYAjV` and nine source-file matches to `c7c7189`. Candidate `1aa0507` includes 20 unshipped commits. See `docs/PREDEPLOY-20261128.md`.
+- Release is blocked: shared renderer limits can leave Split displaying old thumbnail metadata while extracting replacement PDF bytes. Exact handlers and synthetic PDF bytes reproduce this in a local adapter; browser E2E remains outstanding. Verify each renderer caller's failure/replacement paths.
+- Local webpack evidence does not verify the default Vercel Turbopack recipe. Resolve this on the final corrected candidate. Documentation only; no application repair, deployment or configuration change.
+
 ### 2026-11-28 — Verify local Next.js security patch
 
 - Pin Next 16.4.5 on `security/next-16.4.5-local`; preserve React/PDF dependencies and the original pilot branch. Lock also completes six optional Tailwind WASI child records. Application source unchanged.
