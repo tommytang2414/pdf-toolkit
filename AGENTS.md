@@ -9,6 +9,12 @@ Read CLAUDE.md and AI_HANDOFF.md. Follow C:/Users/User/AGENTS.md.
 
 ## Changelog
 
+### 2026-11-28 — Repair Split replacement and verify Turbopack
+
+- Owner authorized local correction, compatibility verification and production release after checks pass. Split now clears the previous session at selection start, awaits aborted worker cleanup and publishes document/thumbnails only after successful rendering. Generation checks discard obsolete extraction/render completion; errors render independently of thumbnails.
+- Clean native-install source export passed default Next 16.4.5 Turbopack build/types; 93 existing assertions passed. Real Edge browser verified 13 checks, including 201-page rejection, replacement recovery, rapid selection, extracted PDF identity, merge/rotation downloads and desktop/mobile layout. Evidence: central `workspaces/pdf-split-release-20261128`.
+- Initial junction-based export failed Turbopack root resolution; native install resolved the environment issue without changing build settings. Existing same-document selection/result-label behavior is outside this replacement correction. Preserve historical predeployment evidence and Git deployment suppression.
+
 ### 2026-11-28 — Verify release target and identify Split blocker
 
 - Confirm project `prj_vrL19cogpNL5DH3ItLaN0ukDG8WI`, production/rollback artifact `dpl_7ZcwAtVkHbphXrLhZReqpcaWYAjV` and nine source-file matches to `c7c7189`. Candidate `1aa0507` includes 20 unshipped commits. See `docs/PREDEPLOY-20261128.md`.

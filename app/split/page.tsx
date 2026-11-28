@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import Link from "next/link";
 import { extractPages } from "@/lib/pdf-operations";
 import { renderAllPages } from "@/lib/pdf-renderer";
@@ -32,25 +32,62 @@ export default function SplitPage() {
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const { create: createUrl, revoke: revokeUrl } = useBlobUrl();
 
-  const handleFiles = useCallback(async (files: PdfFile[]) => {
-    if (!files[0]) return;
-    const f = files[0];
-    setPdfFile(f);
+  const generation = useRef(0);
+  const renderJob = useRef<{ controller: AbortController; done: Promise<PageThumb[]> } | null>(null);
+
+  useEffect(() => () => {
+    generation.current++;
+    renderJob.current?.controller.abort();
+    revokeUrl();
+  }, [revokeUrl]);
+
+  const handleSelectionStart = useCallback(() => {
+    generation.current++;
+    renderJob.current?.controller.abort();
+    setPdfFile(null);
+    setPages([]);
     setSelected(new Set());
+    setRangeInput("");
     setResultUrl(null);
     setError(null);
+    setLoading(false);
     revokeUrl();
+  }, [revokeUrl]);
+
+  const handleFiles = useCallback(async (files: PdfFile[]) => {
+    handleSelectionStart();
+    if (!files[0]) return;
+    const f = files[0];
+    const current = generation.current;
+    const previous = renderJob.current;
     setLoading(true);
     try {
-      // PDF.js transfers its input to the worker; retain the source for extraction.
-      const thumbs = await renderAllPages(f.bytes.slice(), 160, 4);
+      // Finish obsolete worker cleanup before allocating the replacement worker.
+      if (previous) {
+        try { await previous.done; }
+        catch (error) {
+          if (!(error instanceof DOMException && error.name === "AbortError")) throw error;
+        }
+      }
+      if (current !== generation.current) return;
+      const controller = new AbortController();
+      const job = { controller, done: renderAllPages(f.bytes.slice(), 160, 4, controller.signal) };
+      renderJob.current = job;
+      let thumbs: PageThumb[];
+      try { thumbs = await job.done; }
+      finally { if (renderJob.current === job) renderJob.current = null; }
+      if (current !== generation.current) return;
+      // Publish document bytes and their thumbnails together only after success.
+      setPdfFile(f);
       setPages(thumbs);
-    } catch {
-      setError("Could not render PDF pages.");
+    } catch (error) {
+      if (current === generation.current) {
+        setError(error instanceof RangeError ? error.message : "Could not render PDF pages.");
+      }
     } finally {
-      setLoading(false);
+      if (current === generation.current) setLoading(false);
     }
-  }, [revokeUrl]);
+  }, [handleSelectionStart]);
 
   const toggleSelect = (idx: number) => {
     setSelected((prev) => {
@@ -78,7 +115,8 @@ export default function SplitPage() {
   };
 
   const handleExtract = async (mode: "selected" | "range") => {
-    if (!pdfFile) return;
+    if (!pdfFile || loading) return;
+    const current = generation.current;
     setLoading(true);
     setError(null);
     try {
@@ -103,12 +141,13 @@ export default function SplitPage() {
         return;
       }
       const bytes = await extractPages(pdfFile.bytes, indices);
+      if (current !== generation.current) return;
       const url = createUrl(bytes);
       setResultUrl(url);
     } catch {
-      setError("Failed to extract pages.");
+      if (current === generation.current) setError("Failed to extract pages.");
     } finally {
-      setLoading(false);
+      if (current === generation.current) setLoading(false);
     }
   };
 
@@ -133,7 +172,9 @@ export default function SplitPage() {
         </div>
       </div>
 
-      <PdfDropzone multiple={false} onFiles={handleFiles} />
+      <PdfDropzone multiple={false} onFiles={handleFiles} onSelectionStart={handleSelectionStart} />
+
+      {error && <p role="alert" className="error-text" style={{ marginTop: 12 }}>{error}</p>}
 
       {loading && !pdfFile && (
         <div style={{ marginTop: 24, textAlign: "center", color: "var(--text-muted)", fontSize: 14 }}>Rendering pages...</div>
@@ -191,7 +232,6 @@ export default function SplitPage() {
             </button>
           )}
 
-          {error && <p className="error-text" style={{ marginTop: 12 }}>{error}</p>}
         </div>
       )}
 

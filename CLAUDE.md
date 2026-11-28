@@ -10,7 +10,7 @@ Browser-based PDF manipulation — merge, split, rotate, reorder, delete. 100% c
 
 Current dependency maintenance: Next 16.4.5 on `security/next-16.4.5-local`, with installed env/SWC identities verified. See `docs/NEXT-LOCAL-REPAIR-20261128.md`. Local build, 93 existing regressions and synthetic PDF browser downloads passed; no deployment. A future rollout must explicitly include or separate the earlier unshipped renderer/lifecycle changes. Keep Git deployment disabled.
 
-Full-candidate predeployment review is BLOCKED; see `docs/PREDEPLOY-20261128.md`. Shared renderer limits affect Split as well as Toolkit: Split replacement failure retains old thumbnails with new extraction bytes. Verify all callers' failure paths. The tested webpack command differs from Vercel's default Turbopack path; resolve this on the final release candidate.
+Split replacement blocker and Turbopack verification gap were corrected on 28 November 2026. The historical review remains at `docs/PREDEPLOY-20261128.md`; current release status is in `AI_HANDOFF.md`. Split clears state before parsing, cancels obsolete rendering, publishes matching bytes/thumbnails together, and displays failures without a thumbnail grid.
 
 ---
 
