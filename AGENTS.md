@@ -9,6 +9,12 @@ Read CLAUDE.md and AI_HANDOFF.md. Follow C:/Users/User/AGENTS.md.
 
 ## Changelog
 
+### 2026-11-28 — Deploy verified Split repair and Next 16.4.5
+
+- Production source `47d7fe9e95332611c69583c500276d4513f9c531` deployed as `dpl_FQWujWrMk2VwqML82xRw3997xgDd` and promoted to both production aliases after provider source checks. Default cloud Turbopack/types build succeeded; 13 production browser checks and five parsed downloads passed. Report `docs/DEPLOYMENT-20261128.md`.
+- Retained rollback: `dpl_7ZcwAtVkHbphXrLhZReqpcaWYAjV` (`c7c7189`, old Next 16.4.3). No rollback executed. Keep Git deployment disabled.
+- Export gotcha: a source folder inside another Git checkout inherits that parent's ref/message metadata even without its own .git. This release explicitly pins gitCommitSha and verifies uploaded source bytes; inherited ref/message are not provenance. Future release exports should sit outside unrelated Git checkouts or explicitly set all Git metadata.
+
 ### 2026-11-28 — Repair Split replacement and verify Turbopack
 
 - Owner authorized local correction, compatibility verification and production release after checks pass. Split now clears the previous session at selection start, awaits aborted worker cleanup and publishes document/thumbnails only after successful rendering. Generation checks discard obsolete extraction/render completion; errors render independently of thumbnails.
